@@ -1,6 +1,11 @@
 import { createContext, useContext, useState } from 'react';
+import { DEMO_TOKENS, IS_DEMO_MODE } from '../demo/demoData';
 
 const STORAGE_KEY = 'swiftparcel_auth';
+
+function isKnownDemoToken(token) {
+  return token === DEMO_TOKENS.customer || token === DEMO_TOKENS.agent;
+}
 
 function loadInitialAuth() {
   try {
@@ -9,9 +14,17 @@ function loadInitialAuth() {
       return { customer: null, token: null, role: null };
     }
     const parsed = JSON.parse(raw);
+    const token = parsed.token || null;
+
+    // Never accept a stored demo token when VITE_DEMO_MODE is false or unset
+    if (!IS_DEMO_MODE && isKnownDemoToken(token)) {
+      localStorage.removeItem(STORAGE_KEY);
+      return { customer: null, token: null, role: null };
+    }
+
     return {
       customer: parsed.customer || null,
-      token: parsed.token || null,
+      token,
       role: parsed.role || parsed.customer?.role || null,
     };
   } catch {
@@ -25,6 +38,10 @@ export function AuthProvider({ children }) {
   const [auth, setAuth] = useState(loadInitialAuth);
 
   const login = ({ customer, token, role }) => {
+    if (!IS_DEMO_MODE && isKnownDemoToken(token)) {
+      return;
+    }
+
     const nextAuth = {
       customer: customer || null,
       token: token || null,

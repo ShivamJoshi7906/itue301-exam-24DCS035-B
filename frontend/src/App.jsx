@@ -37,7 +37,7 @@ function App() {
               path="/agent"
               element={
                 <ProtectedRoute requiredRole="agent">
-                  <Suspense fallback={<div className="state-box">Loading agent tools…</div>}>
+                  <Suspense fallback={<div className="state-panel">Loading agent tools…</div>}>
                     <AgentPanel />
                   </Suspense>
                 </ProtectedRoute>
