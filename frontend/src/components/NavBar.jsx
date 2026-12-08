@@ -227,6 +227,28 @@ function NavBar() {
                     Logout
                   </button>
                 </div>
+                {inDemoSession && (
+                  <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.25rem' }}>
+                    {role !== 'customer' && (
+                      <button
+                        type="button"
+                        className="btn btn-amber-outline btn-sm"
+                        onClick={() => handleDemoRoleSwitch('customer')}
+                      >
+                        Switch to Demo Customer
+                      </button>
+                    )}
+                    {role !== 'agent' && (
+                      <button
+                        type="button"
+                        className="btn btn-amber-outline btn-sm"
+                        onClick={() => handleDemoRoleSwitch('agent')}
+                      >
+                        Switch to Demo Agent
+                      </button>
+                    )}
+                  </div>
+                )}
               </>
             )}
           </div>

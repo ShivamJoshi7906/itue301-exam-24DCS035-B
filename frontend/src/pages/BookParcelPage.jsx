@@ -29,7 +29,7 @@ function BookParcelPage() {
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const [bookedTrackingId, setBookedTrackingId] = useState('');
+  const [bookedResult, setBookedResult] = useState(null);
   const [copied, setCopied] = useState(false);
 
   const inDemoSession = isDemoToken(token);
@@ -86,7 +86,7 @@ function BookParcelPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    setBookedTrackingId('');
+    setBookedResult(null);
     setCopied(false);
     setSubmitting(true);
 
@@ -113,7 +113,10 @@ function BookParcelPage() {
         created = data.parcel || data;
       }
 
-      setBookedTrackingId(created.trackingId);
+      setBookedResult({
+        trackingId: created.trackingId,
+        charge: created.charge,
+      });
       setDestinationCity('');
       setWeightKg('1');
       setServiceType('standard');
@@ -130,9 +133,9 @@ function BookParcelPage() {
   };
 
   const handleCopyTracking = async () => {
-    if (!bookedTrackingId || !navigator.clipboard) return;
+    if (!bookedResult?.trackingId || !navigator.clipboard) return;
     try {
-      await navigator.clipboard.writeText(bookedTrackingId);
+      await navigator.clipboard.writeText(bookedResult.trackingId);
       setCopied(true);
     } catch {
       setCopied(false);
@@ -165,19 +168,19 @@ function BookParcelPage() {
         </div>
       )}
 
-      {bookedTrackingId && (
+      {bookedResult && (
         <div className="booking-success-card" role="status">
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
             <CheckCircle2 size={26} color="#15803d" />
             <div>
-              <div style={{ fontWeight: 700, color: '#14532d', fontSize: '18px' }}>
+              <div style={{ fontWeight: 700, color: '#14532d', fontSize: '17px' }}>
                 Shipment booked and queued for dispatch
               </div>
               <div className="supporting-text" style={{ color: '#166534' }}>
-                Save your tracking ID below to monitor live status updates.
+                Confirmed server charge: <strong>₹{bookedResult.charge}</strong>
               </div>
             </div>
-            <span className="tracking-code-pill">{bookedTrackingId}</span>
+            <span className="tracking-code-pill">{bookedResult.trackingId}</span>
           </div>
           <div style={{ display: 'flex', gap: '0.7rem', flexWrap: 'wrap' }}>
             <button type="button" className="btn btn-outline btn-sm" onClick={handleCopyTracking}>

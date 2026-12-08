@@ -18,7 +18,7 @@ import { cancelDemoParcel, getDemoParcels, isDemoToken } from '../demo/demoData'
 const STATUS_OPTIONS = ['All', 'booked', 'in-transit', 'out-for-delivery', 'delivered', 'cancelled'];
 
 function MyParcelsPage() {
-  const { token, logout } = useAuth();
+  const { customer, token, logout } = useAuth();
   const navigate = useNavigate();
 
   const [parcels, setParcels] = useState([]);
@@ -129,6 +129,12 @@ function MyParcelsPage() {
           <p className="muted">
             Monitor shipment progress, filter by status, or cancel bookings before dispatch.
           </p>
+          {customer && (
+            <p className="supporting-text" style={{ margin: 0 }}>
+              Account: <strong>{customer.name || 'Customer'}</strong>
+              {customer.email ? ` (${customer.email})` : ''}
+            </p>
+          )}
         </div>
 
         <Link to="/book" className="btn btn-primary btn-lg">
